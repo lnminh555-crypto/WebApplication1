@@ -1,0 +1,638 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Book Store</title>
+
+    <style>
+        *{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body{
+            background: #f5f5f5;
+        }
+
+        header{
+            background: linear-gradient(135deg,#ff4d4d,#ff9966);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        header h1{
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .search-box{
+            margin-top: 10px;
+        }
+
+        .search-box input{
+            width: 320px;
+            max-width: 90%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            outline: none;
+            font-size: 16px;
+        }
+
+        .container{
+            width: 95%;
+            margin: 30px auto;
+        }
+
+        .book-grid{
+            display: grid;
+            grid-template-columns: repeat(auto-fit,minmax(240px,1fr));
+            gap: 25px;
+        }
+
+        .book-card{
+            background: white;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: 0.3s;
+        }
+
+        .book-card:hover{
+            transform: translateY(-8px);
+        }
+
+        .book-image{
+            width: 100%;
+            height: 330px;
+            object-fit: cover;
+        }
+
+        .book-info{
+            padding: 15px;
+        }
+
+        .book-title{
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            height: 55px;
+            overflow: hidden;
+        }
+
+        .book-author{
+            color: #666;
+            margin-bottom: 12px;
+            font-size: 14px;
+            height: 40px;
+            overflow: hidden;
+        }
+
+        .book-price{
+            color: #e53935;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .btn-group{
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn{
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn-cart{
+            background: #ff9800;
+            color: white;
+        }
+
+        .btn-buy{
+            background: #4caf50;
+            color: white;
+        }
+
+        .btn:hover{
+            opacity: 0.85;
+        }
+
+        footer{
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+            background: #222;
+            color: white;
+        }
+        .a {
+            color: #333;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .cart {
+            position: absolute;
+            right: 30px;
+            top: 25px;
+        }
+
+            .cart a {
+                text-decoration: none;
+                font-size: 32px;
+                color: white;
+                position: relative;
+            }
+
+        #CartCount {
+            position: absolute;
+            top: -10px;
+            right: -15px;
+            background: red;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 13px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>📚 Japanese & IELTS Book Store</h1>
+        <div class="cart">
+            <a href="HTMLCart.html" id="btn-cart">🛒</a>
+            <div class="btn-cart" id="CartCount">
+                0
+            </div>
+        </div>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Tìm kiếm sách..." />
+        </div>
+    </header>
+    <div id="google_translate_element"></div>
+    <div class="container">
+        <div class="book-grid" id="bookGrid"></div>
+    </div>
+
+    <footer>
+        © 2026 Book Store
+    </footer>
+
+    <script>
+
+        const books = [
+            {
+                id: 1,
+                title: "Shinkanzen Master N2 Vocabulary",
+                author: "友松 悦子,福島 佐知",
+                price: 250000,
+                image: "https://m.media-amazon.com/images/I/91jQVh0nJ5L._SY425_.jpg"
+            },
+            {
+                id: 2,
+                title: "Shinkanzen Master N2 Grammar",
+                author: "友松 悦子,福島 佐知",
+                price: 180000,
+                image: "https://m.media-amazon.com/images/I/A1Xesz0esAL._SY425_.jpg"
+            },
+            {
+                id: 3,
+                title: "Nihongo Soumatome N2 Kanji",
+                author: "佐々木　仁子、松木　紀子",
+                price: 320000,
+                image: "https://m.media-amazon.com/images/I/71BC-ziSAhL._SY425_.jpg"
+            },
+            {
+                id: 4,
+                title: "Shinkazen Master N2 Listening",
+                author: "友松 悦子,福島 佐知",
+                price: 200000,
+                image: "https://m.media-amazon.com/images/I/61qFwSrt1uL._SY445_SX342_ML2_.jpg"
+            },
+            {
+                id: 5,
+                title: "Shinkanzen Master N2 Reading",
+                author: "友松 悦子,福島 佐知",
+                price: 280000,
+                image: "https://m.media-amazon.com/images/I/61hcblnFHzL._SY445_SX342_ML2_.jpg"
+            },
+            {
+                id: 6,
+                title: "Shinkaznen Master N3 Vocabulary",
+                author: "友松 悦子,福島 佐知",
+                price: 260000,
+                image: "https://m.media-amazon.com/images/I/81xxPiB5ZAL._SY425_.jpg"
+            },
+            {
+                id: 7,
+                title: "Shinkazen Master N3 Grammar",
+                author: "友松 悦子,福島 佐知",
+                price: 230000,
+                image: "https://m.media-amazon.com/images/I/514M7FSSxlL._SY445_SX342_ML2_.jpg"
+            },
+            {
+                id: 8,
+                title: "Shinkanzen Master N3 Reading",
+                author: "友松 悦子,福島 佐知",
+                price: 350000,
+                image: "https://m.media-amazon.com/images/I/61XMYUGkYrL._SY445_SX342_ML2_.jpg://m.media-amazon.com/images/I/81gtKoapHFL.jpg"
+            },
+            {
+                id: 9,
+                title: "Shinkanzen Master N3 Listening",
+                author: "友松 悦子,福島 佐知",
+                price: 340000,
+                image: "https://m.media-amazon.com/images/I/51Y8JXpJB7L._SY445_SX342_ML2_.jpgedia-amazon.com/images/I/81R9H3fK6HL.jpg"
+            },
+            {
+                id: 10,
+                title: "Kanji Master N5",
+                author: "Arc Academy",
+                price: 310000,
+                image: "https://m.media-amazon.com/images/I/41HVz+pxmPL._SY445_SX342_ML2_.jpg"
+            },
+            {
+                id: 11,
+                title: "Kanji Master N4",
+                author: "Arc Academy",
+                price: 270000,
+                image: "https://m.media-amazon.com/images/I/41T-WCd8ZsL._SY445_SX342_ML2_.jpg"
+            },
+            {
+                id: 12,
+                title: "Kanji Master N3",
+                author: "Arc Academy",
+                price: 220000,
+                image: "https://m.media-amazon.com/images/I/61H3kMjRJqL._SY425_.jpg"
+            },
+            {
+                id: 13,
+                title: "Kanji Master N2",
+                author: "Arc Academy",
+                price: 290000,
+                image: "https://m.media-amazon.com/images/I/41qaBBKZ-HL._SY445_SX342_ML2_.jpg"
+            },
+            {
+                id: 14,
+                title: "Kanji Master N1",
+                author: "Arc Academy",
+                price: 210000,
+                image: "https://m.media-amazon.com/images/I/41wsdt1to8L._SY445_SX342_ML2_.jpg"
+            },
+            {
+                id: 15,
+                title: "はじめての日本語能力試験 N5単語1000 Hajimete no Nihongo Nouryoku shiken N5 Tango 1000",
+                author: "Arc Academy",
+                price: 330000,
+                image: "https://m.media-amazon.com/images/I/71xUvQRYnvL._SY466_.jpg"
+            },
+            {
+                id: 16,
+                title: "はじめての日本語能力試験 N４単語1５00 Hajimete no Nihongo Nouryoku shiken N5 Tango 1５００",
+                author: "Arc Academy",
+                price: 360000,
+                image: "https://m.media-amazon.com/images/I/41bBw7S+MIL._SY445_SX342_ML2_.jpg"
+            },
+            {
+                id: 17,
+                title: "はじめての日本語能力試験 N3 単語2000 Hajimete no Nihongo Nouryoku shiken N3 Tango 2000 ",
+                author: "Arc Academy",
+                price: 240000,
+                image: "https://m.media-amazon.com/images/I/716iHSwxVlL._SY466_.jpg"
+            },
+            {
+                id: 18,
+                title: "はじめての日本語能力試験 N2単語 2500 Hajimete no Nihongo Nouryoku-shiken N2 Tango 2500",
+                author: "Thomas Cormen",
+                price: 260000,
+                image: "https://m.media-amazon.com/images/I/51pZdQl3pkL._SY445_SX342_ML2_.jpg"
+            },
+            {
+                id: 19,
+                title: "はじめての日本語能力試験 N1単語3000 Hajimete no Nihongo Nouryoku-shiken N1 Tango 3000",
+                author: "Tom Mitchell",
+                price: 390000,
+                image: "https://m.media-amazon.com/images/I/41n7psWbvGL._SY445_SX342_ML2_.jpg"
+            },
+            {
+                id: 20,
+                title: "日本語を学ぶ外国人のための これで覚える! 漢字字典2500 ",
+                author: "秋元　美晴",
+                price: 420000,
+                image: "https://m.media-amazon.com/images/I/81Rgiv8p5VL._SY425_.jpg"
+            },
+            {
+                id: 21,
+                title: "改訂版 耳から覚える日本語能力試験 文法トレーニングN1[音声DL付]",
+                author: "安藤 栄里, 今川 和今川",
+                price: 450000,
+                image: "https://m.media-amazon.com/images/I/41vB-tq2lUL._SY445_SX342_ML2_.jpg"
+            },
+            {
+                id: 22,
+                title: "改訂版 耳から覚える日本語能力試験 文法トレーニングN2[音声DL付]",
+                author: "安藤 栄里, 今川 和今川",
+                price: 280000,
+                image: "https://m.media-amazon.com/images/I/41czWkn6k9L._SY445_SX342_ML2_.jpg"
+            },
+            {
+                id: 23,
+                title: "改訂版 耳から覚える日本語能力試験 文法トレーニングN3[音声DL付]",
+                author: "安藤 栄里, 今川 和今川",
+                price: 300000,
+                image: "https://m.media-amazon.com/images/I/41ZAH1TkqML._SY445_SX342_ML2_.jpg"
+            },
+            {
+                id: 24,
+                title: "改訂版 耳から覚える日本語能力試験 文法トレーニングN4/N5[音声DL付]",
+                author: "安藤 栄里, 今川 和今川",
+                price: 210000,
+                image: "https://m.media-amazon.com/images/I/41mCA05z8uL._SY445_SX342_ML2_.jpg"
+            },
+            {
+                id: 25,
+                title: "【音声DL付】改訂版 耳から覚える日本語能力試験 語彙トレーニングN1 ",
+                author: "安藤 栄里",
+                price: 190000,
+                image: "https://m.media-amazon.com/images/I/414J7VQp60L._SY445_SX342_ML2_.jpg"
+            },
+            {
+                id: 26,
+                title: "【音声DL付】改訂版 耳から覚える日本語能力試験 語彙トレーニングN2",
+                author: "安藤 栄里",
+                price: 370000,
+                image: "https://m.media-amazon.com/images/I/415LwK--2oL._SY445_SX342_ML2_.jpg"
+            },
+            {
+                id: 27,
+                title: "【音声DL付】改訂版 耳から覚える日本語能力試験 語彙トレーニングN3",
+                author: "安藤 栄里",
+                price: 240000,
+                image: "https://m.media-amazon.com/images/I/61O7kTzy1UL._SY425_.jpg"
+            },
+            {
+                id: 28,
+                title: "日本語総まとめ N1 文法 (「日本語能力試験」対策) Nihongo Soumatome N1 Grammar",
+                author: "佐々木仁子, 松本紀子",
+                price: 400000,
+                image: "https://m.media-amazon.com/images/I/513tIUa6wiL._SY445_SX342_ML2_.jpg"
+            },
+            {
+                id: 29,
+                title: "日本語総まとめ N2 文法 (「日本語能力試験」対策) Nihongo Soumatome N2 Grammar ",
+                author: "佐々木仁子, 松本紀子",
+                price: 380000,
+                image: "https://m.media-amazon.com/images/I/71RkTje0guL._SY425_.jpg"
+            },
+            {
+                id: 30,
+                title: "増補改訂版 日本語総まとめ N3文法",
+                author: " 佐々木仁子, 松本紀子",
+                price: 340000,
+                image: "https://m.media-amazon.com/images/I/713S7uXL+vL._SY425_.jpg"
+            },
+            {
+                id: 31,
+                title: "増補改訂版 日本語総まとめ N3語彙",
+                author: " 佐々木仁子 (Author), 松本紀子 (Author)",
+                price: 290000,
+                image: "https://m.media-amazon.com/images/I/716jODJ0MuL._SY425_.jpg"
+            },
+            {
+                id: 32,
+                title: "［音声DL付］増補改訂版 日本語総まとめN3聴解 英語・中国語・韓国語版",
+                author: " 佐々木仁子 (Author), 松本紀子 (Author)",
+                price: 250000,
+                image: "https://m.media-amazon.com/images/I/417VaY+nSkL._SY445_SX342_ML2_.jpg"
+            },
+            {
+                id: 33,
+                title: "［音声DL付］増補改訂版 日本語総まとめN3読解 英語・中国語・韓国語版",
+                author: " 佐々木仁子 (Author), 松本紀子 (Author)",
+                price: 310000,
+                image: "https://m.media-amazon.com/images/I/51xlyNBl2VL._SY445_SX342_ML2_.jpg"
+            },
+            {
+                id: 34,
+                title: "増補改訂版 日本語総まとめ N3漢字 ",
+                author: "佐々木仁子 (Author), 松本紀子 (Author)",
+                price: 230000,
+                image: "https://m.media-amazon.com/images/I/413dodvellL._SY445_SX342_ML2_.jpg"
+            },
+            {
+                id: 35,
+                title: "増補改訂版 日本語総まとめ N1語彙",
+                author: "佐々木仁子 (Author), 松本紀子 (Author)",
+                price: 280000,
+                image: "https://m.media-amazon.com/images/I/71xbIY0nZVL._SY425_.jpg"
+            },
+            {
+                id: 36,
+                title: "増補改訂版 日本語総まとめ N1漢字",
+                author: "佐々木仁子 (Author), 松本紀子 (Author)",
+                price: 300000,
+                image: "https://m.media-amazon.com/images/I/41-93FhvINL._SY445_SX342_ML2_.jpg"
+            },
+            {
+                id: 37,
+                title: "増補改訂版 日本語総まとめ N1読解",
+                author: "佐々木仁子 (Author), 松本紀子 (Author)",
+                price: 260000,
+                image: "https://m.media-amazon.com/images/I/71A8EfgDCRL._SY425_.jpg"
+            },
+            {
+                id: 38,
+                title: "増補改訂版 日本語総まとめ N1聴解",
+                author: "佐々木仁子 (Author), 松本紀子 (Author)",
+                price: 350000,
+                image: "https://m.media-amazon.com/images/I/71VKiSKL7tL._SY425_.jpg"
+            },
+            {
+                id: 39,
+                title: "増補改訂版 日本語総まとめ N2語彙",
+                author: "佐々木仁子 (Author), 松本紀子 (Author)",
+                price: 370000,
+                image: "https://m.media-amazon.com/images/I/71KVaST5hFL._SY425_.jpg"
+            },
+            {
+                id: 40,
+                title: "増補改訂版 日本語総まとめ N2文法",
+                author: " 佐々木仁子 (Author), 松本紀子 (Author)",
+                price: 290000,
+                image: "https://m.media-amazon.com/images/I/71RkTje0guL._SY425_.jpg"
+            },
+            {
+                id: 41,
+                title: "増補改訂版 日本語総まとめ N2読解［英語・中国語・韓国語版",
+                author: " 佐々木仁子 (Author), 松本紀子 (Author)",
+                price: 410000,
+                image: "https://m.media-amazon.com/images/I/51p6PiIZSdL._SY445_SX342_ML2_.jpg"
+            },
+            {
+                id: 42,
+                title: "増補改訂版 日本語総まとめ N2 聴解 [英語・中国語・韓国語版]",
+                author: "佐々木仁子 (Author), 松本紀子 (Author)",
+                price: 360000,
+                image: "https://m.media-amazon.com/images/I/51Dk5fPhsLL._SY445_SX342_ML2_.jpg"
+            },
+            {
+                id: 43,
+                title: "日本語総まとめN5かんじ・ことば・ぶんぽう・読む・聞く［英語・ベトナム語版］ (アスク出版) ",
+                author: "佐々木仁子 (Author), 松本紀子 (Author)",
+                price: 330000,
+                image: "https://m.media-amazon.com/images/I/51n60tg6xdL._SY445_SX342_QL70_ML2_.jpg"
+            },
+            {
+                id: 44,
+                title: "日本語総まとめN4文法・読解・聴解［英語・ベトナム語版］ (アスク出版)",
+                author: "佐々木仁子 (Author), 松本紀子 (Author)",
+                price: 390000,
+                image: "https://m.media-amazon.com/images/I/81WG5LUwy0L._SY425_.jpg"
+            },
+            {
+                id: 45,
+                title: "The Official Cambridge Guide to IELTS Student's Book with Answers with DVD-ROM",
+                author: "Pauline Cullen (Author), Amanda French (Author), Vanessa Jakeman (Author)",
+                price: 320000,
+                image: "https://m.media-amazon.com/images/I/71Tk2aMqzRL._SY385_.jpg"
+            },
+            {
+                id: 46,
+                title: "IDP Education IELTS公認問題集",
+                author: "IDP Education (Author), イングリッシュイノベーションズ株式会社 (Author)",
+                price: 240000,
+                image: "https://m.media-amazon.com/images/I/61fkZYunjGL._SY425_.jpg"
+            },
+            {
+                id: 47,
+                title: "[音声ダウンロード付】IELTSブリティッシュ・カウンシル公認問題集",
+                author: "ブリティッシュ・カウンシル (Author), 旺文社 (Editor)",
+                price: 210000,
+                image: "https://m.media-amazon.com/images/I/81jHSy8ElxL._SY425_.jpg"
+            },
+            {
+                id: 48,
+                title: "IELTS Academic Vocabulary Builder: Improve Your Band Score on the IELTS Academic Exam with these Words, Idioms, Phrases, and Expressions (IELTS Vocabulary Builder) (English Edition) ",
+                author: " Jackie Bolen (Author) ",
+                price: 280000,
+                image: "https://m.media-amazon.com/images/I/71zZP2Ctx+L._SY466_.jpg"
+            },
+            {
+                id: 49,
+                title: "Check Your English Vocabulary for Ielts",
+                author: "Rawdon Wyatt (Author)",
+                price: 340000,
+                image: "https://m.media-amazon.com/images/I/810uHi392GL._SY425_.jpg"
+            },
+            {
+                id: 50,
+                title: "English Grammar in Use Book with Answers: A Self-study Reference and Practice Book for Intermediate Learners of English",
+                author: "Raymond Murphy (Author)",
+                price: 450000,
+                image: "https://m.media-amazon.com/images/I/51a+XisfDsL._SY425_.jpg"
+            }
+        ];
+        const bookGrid = document.getElementById("bookGrid");
+
+        function formatPrice(price) {
+            return price.toLocaleString("vi-VN") + "đ";
+        }
+
+        function renderBooks(bookList) {
+
+            bookGrid.innerHTML = "";
+
+            bookList.forEach(book => {
+
+                const card = document.createElement("div");
+                card.classList.add("book-card");
+
+                card.innerHTML = `
+                        <img src="${book.image}" alt="${book.title}" class="book-image">
+
+                        <div class="book-info">
+                            <div class="book-title">${book.title}</div>
+
+                            <div class="book-author">
+                                ✍️ ${book.author}
+                            </div>
+
+                            <div class="book-price">
+                                ${formatPrice(book.price)}
+                            </div>
+
+                           <div class="btn-group">
+                             <button class="btn btn-cart" onclick="addToCart()">
+                                  🛒 Giỏ hàng
+                             </button>
+
+                              <button class="btn btn-buy" onclick="buyNow('${book.title}')">
+                                  Mua ngay
+                               </button>
+                          </div>
+                          `;
+
+                bookGrid.appendChild(card);
+            });
+        }
+
+        renderBooks(books);
+
+        const searchInput = document.getElementById("searchInput");
+
+        searchInput.addEventListener("keyup", function () {
+
+            const keyword = this.value.toLowerCase();
+
+            const filteredBooks = books.filter(book =>
+                book.title.toLowerCase().includes(keyword) ||
+                book.author.toLowerCase().includes(keyword)
+            );
+
+            renderBooks(filteredBooks);
+        });
+        let count = 0;
+
+        function addToCart() {
+
+            count++;
+
+            document.getElementById("CartCount").innerText = count;
+
+            alert("Đã thêm sản phẩm vào giỏ hàng!");
+        }
+
+        function buyNow(bookName) {
+
+            let confirmBuy = confirm("Bạn có muốn mua sách: " + bookName + " không?");
+
+            if (confirmBuy) {
+                alert("Mua hàng thành công!");
+            }
+            else {
+                alert("Đã hủy mua hàng!");
+            }
+        }
+    </script>
+</body>
+</html>
